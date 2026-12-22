@@ -366,16 +366,21 @@ class TestModuleMutationAssignIssue:
         info.context.request.user = user
         return info
 
+    @patch("apps.mentorship.api.internal.mutations.module.assign_user_on_github")
     @patch("apps.mentorship.api.internal.mutations.module.IssueUserInterest")
     @patch("apps.mentorship.api.internal.mutations.module.GithubUser")
     @patch("apps.mentorship.api.internal.mutations.module.Mentor")
     @patch("apps.mentorship.api.internal.mutations.module.Module")
-    def test_assign_issue_success(self, mock_module, mock_mentor, mock_gh_user, mock_interest):
+    def test_assign_issue_success(
+        self, mock_module, mock_mentor, mock_gh_user, mock_interest, mock_gh_assign
+    ):
         """Test successful issue assignment."""
         user = MagicMock()
         info = self._make_info(user)
 
         mock_mod = MagicMock()
+        mock_mod.project_id = 1
+        mock_mod.project.repositories.filter.return_value.exists.return_value = True
         mock_mod.program.admins.filter.return_value.exists.return_value = True
         mock_module.objects.select_related.return_value.filter.return_value.first.return_value = (
             mock_mod
@@ -387,7 +392,11 @@ class TestModuleMutationAssignIssue:
         mock_gh_user.objects.filter.return_value.first.return_value = mock_gh
 
         mock_issue = MagicMock()
-        mock_mod.issues.filter.return_value.first.return_value = mock_issue
+        mock_issue.repository_id = 2
+        mock_mod.issues.select_related.return_value.filter.return_value.first.return_value = (
+            mock_issue
+        )
+        mock_gh_assign.return_value = (True, None)
 
         mutation = ModuleMutation()
         result = mutation.assign_issue_to_user(
@@ -401,23 +410,28 @@ class TestModuleMutationAssignIssue:
         assert result == mock_mod
         mock_issue.assignees.add.assert_called_once_with(mock_gh)
         mock_interest.objects.filter.return_value.delete.assert_called_once()
+        mock_gh_assign.assert_called_once_with(mock_issue, mock_gh.login)
 
     @pytest.mark.parametrize("selected_pk", [101, 102])
+    @patch("apps.mentorship.api.internal.mutations.module.assign_user_on_github")
     @patch("apps.mentorship.api.internal.mutations.module.IssueUserInterest")
     @patch("apps.mentorship.api.internal.mutations.module.GithubUser")
     @patch("apps.mentorship.api.internal.mutations.module.Module")
     def test_assign_issue_with_overlapping_numbers(
-        self, mock_module, mock_gh_user, mock_interest, selected_pk
+        self, mock_module, mock_gh_user, mock_interest, mock_gh_assign, selected_pk
     ):
         """Assignment affects only the selected issue when GitHub numbers overlap."""
         module = (
             mock_module.objects.select_related.return_value.filter.return_value.first.return_value
         )
-        issues = {pk: MagicMock(pk=pk, number=42) for pk in (101, 102)}
-        module.issues.filter.side_effect = lambda **filters: MagicMock(
+        module.project_id = 1
+        module.project.repositories.filter.return_value.exists.return_value = True
+        issues = {pk: MagicMock(pk=pk, number=42, repository_id=2) for pk in (101, 102)}
+        module.issues.select_related.return_value.filter.side_effect = lambda **filters: MagicMock(
             first=lambda: issues.get(filters["pk"])
         )
         assignee = mock_gh_user.objects.filter.return_value.first.return_value
+        mock_gh_assign.return_value = (True, None)
 
         ModuleMutation().assign_issue_to_user(
             self._make_info(MagicMock()),
@@ -517,7 +531,7 @@ class TestModuleMutationAssignIssue:
         )
         mock_mentor.objects.filter.return_value.exists.return_value = True
         mock_gh.objects.filter.return_value.first.return_value = MagicMock()
-        mock_mod.issues.filter.return_value.first.return_value = None
+        mock_mod.issues.select_related.return_value.filter.return_value.first.return_value = None
 
         mutation = ModuleMutation()
         issue_id = GlobalID("IssueNode", "1")
@@ -659,7 +673,7 @@ class TestModuleMutationUnassignIssue:
         )
         mock_mentor.objects.filter.return_value.exists.return_value = True
         mock_gh.objects.filter.return_value.first.return_value = MagicMock()
-        mock_mod.issues.filter.return_value.first.return_value = None
+        mock_mod.issues.select_related.return_value.filter.return_value.first.return_value = None
 
         mutation = ModuleMutation()
         issue_id = GlobalID("IssueNode", "42")
