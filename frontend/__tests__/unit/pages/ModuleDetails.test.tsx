@@ -21,7 +21,9 @@ jest.mock('app/global-error', () => ({
   ErrorDisplay: ({ title }) => <div>{title}</div>,
 }))
 
-jest.mock('components/LoadingSpinner', () => () => <div>LoadingSpinner</div>)
+jest.mock('components/skeletons/MentorshipSkeletons', () => ({
+  MentorshipDetailSkeleton: () => <div>MentorshipDetailSkeleton</div>,
+}))
 
 jest.mock('components/cards/Header', () => {
   return function MockHeader(props: { title: string }) {
@@ -86,7 +88,7 @@ describe('ModuleDetailsPage', () => {
     mockUseQuery.mockReturnValue({ loading: true })
 
     const { container } = render(<ModuleDetailsPage />)
-    expect(container.innerHTML).toContain('LoadingSpinner')
+    expect(container.innerHTML).toContain('MentorshipDetailSkeleton')
   })
 
   it('calls error handler and displays error message on GraphQL error', async () => {

@@ -141,7 +141,7 @@ describe('CreateModulePage', () => {
     ;(useMutation as unknown as jest.Mock).mockReturnValue([jest.fn(), { loading: false }])
 
     render(<CreateModulePage />)
-    expect(screen.getAllByAltText('Loading indicator')[0]).toBeInTheDocument()
+    expect(screen.getByRole('status', { name: 'Loading mentorship form' })).toBeInTheDocument()
   })
 
   it('shows access denied when query has an error', async () => {

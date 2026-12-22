@@ -56,7 +56,7 @@ describe('EditProgramPage', () => {
 
     render(<EditProgramPage />)
 
-    expect(screen.getAllByAltText('Loading indicator')).toHaveLength(2)
+    expect(screen.getByRole('status', { name: 'Loading mentorship form' })).toBeInTheDocument()
   })
 
   test('denies access for non-admins and redirects', async () => {

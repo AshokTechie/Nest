@@ -28,7 +28,9 @@ jest.mock('app/global-error', () => ({
   ErrorDisplay: ({ title }) => <div>{title}</div>,
 }))
 
-jest.mock('components/LoadingSpinner', () => () => <div>LoadingSpinner</div>)
+jest.mock('components/skeletons/MentorshipSkeletons', () => ({
+  MentorshipDetailSkeleton: () => <div>MentorshipDetailSkeleton</div>,
+}))
 
 jest.mock('components/cards/Header', () => {
   return function MockHeader(props: { title: string }) {
@@ -105,7 +107,7 @@ describe('ModuleDetailsPage', () => {
     mockUseQuery.mockReturnValue({ loading: true })
 
     const { container } = render(<ModuleDetailsPage />)
-    expect(container.innerHTML).toContain('LoadingSpinner')
+    expect(container.innerHTML).toContain('MentorshipDetailSkeleton')
   })
 
   it('calls error handler on GraphQL error', async () => {
@@ -273,7 +275,7 @@ describe('ModuleDetailsPage', () => {
     mockUseQuery.mockReturnValue({ loading: true, data: undefined })
 
     const { container } = render(<ModuleDetailsPage />)
-    expect(container.innerHTML).toContain('LoadingSpinner')
+    expect(container.innerHTML).toContain('MentorshipDetailSkeleton')
   })
 
   it('does not show loading spinner when isLoading true but module is already cached', async () => {
@@ -322,7 +324,7 @@ describe('Mentee view', () => {
   it('shows loading spinner while the module is loading', () => {
     mockUseQueryLocal.mockReturnValue({ data: undefined, loading: true, error: undefined })
     const { container } = render(<ModuleDetailsPage />)
-    expect(container.innerHTML).toContain('LoadingSpinner')
+    expect(container.innerHTML).toContain('MentorshipDetailSkeleton')
   })
 
   it('shows module not found when the module is null', async () => {

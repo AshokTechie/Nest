@@ -127,7 +127,7 @@ describe('MyMentorshipPage', () => {
     mockUseQuery.mockReturnValue({ data: undefined, loading: false, error: undefined })
 
     render(<MyMentorshipPage />)
-    expect(screen.getAllByAltText('Loading indicator').length).toBeGreaterThan(0)
+    expect(screen.getByRole('status', { name: 'Loading mentorship programs' })).toBeInTheDocument()
   })
 
   it.each(['admin', 'mentee'])('renders the unified program list for the %s role', async (role) => {

@@ -25,7 +25,9 @@ jest.mock('app/global-error', () => ({
   ),
 }))
 
-jest.mock('components/LoadingSpinner', () => () => <div>LoadingSpinner</div>)
+jest.mock('components/skeletons/MentorshipSkeletons', () => ({
+  MentorshipDetailSkeleton: () => <div>MentorshipDetailSkeleton</div>,
+}))
 
 jest.mock('components/cards/Header', () => {
   return function MockHeader(props: { title: string }) {
@@ -139,7 +141,7 @@ describe('PublicMentorshipModulePage', () => {
     })
 
     const { container } = render(<PublicMentorshipModulePage />)
-    expect(container.textContent).toContain('LoadingSpinner')
+    expect(container.textContent).toContain('MentorshipDetailSkeleton')
   })
 
   it('shows error display and reports the error when the query fails', async () => {

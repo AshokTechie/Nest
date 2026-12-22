@@ -182,7 +182,7 @@ describe('EditModulePage', () => {
 
     render(<EditModulePage />)
 
-    expect(screen.getAllByAltText('Loading indicator').length).toBeGreaterThan(0)
+    expect(screen.getByRole('status', { name: 'Loading mentorship form' })).toBeInTheDocument()
   })
 
   it('shows loading spinner when query returns an error', async () => {

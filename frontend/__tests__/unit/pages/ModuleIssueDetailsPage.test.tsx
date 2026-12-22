@@ -269,7 +269,7 @@ describe('ModuleIssueDetailsPage', () => {
   it('renders a loading spinner while data is being fetched', () => {
     setupQueryMockLoading()
     render(<ModuleIssueDetailsPage />)
-    expect(screen.getAllByAltText('Loading indicator')[0]).toBeInTheDocument()
+    expect(screen.getByRole('status', { name: 'Loading mentorship details' })).toBeInTheDocument()
   })
 
   it('does not show full-page spinner when loading with cached issue (e.g. fetchMore)', () => {
@@ -288,7 +288,9 @@ describe('ModuleIssueDetailsPage', () => {
       return { data: undefined, loading: false, error: undefined }
     })
     render(<ModuleIssueDetailsPage />)
-    expect(screen.queryByAltText('Loading indicator')).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('status', { name: 'Loading mentorship details' })
+    ).not.toBeInTheDocument()
     expect(screen.getByText('Test Issue Title')).toBeInTheDocument()
   })
 

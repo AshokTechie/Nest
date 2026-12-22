@@ -131,7 +131,7 @@ describe('ProgramDetailsPage', () => {
     render(<ProgramDetailsPage />)
 
     await waitFor(() => {
-      expect(screen.getAllByAltText('Loading indicator').length).toBeGreaterThan(0)
+      expect(screen.getByRole('status', { name: 'Loading mentorship details' })).toBeInTheDocument()
     })
   })
 
@@ -487,7 +487,7 @@ describe('ProgramDetailsPage', () => {
     })
     render(<ProgramDetailsPage />)
     await waitFor(() => {
-      expect(screen.getAllByAltText('Loading indicator').length).toBeGreaterThan(0)
+      expect(screen.getByRole('status', { name: 'Loading mentorship details' })).toBeInTheDocument()
     })
   })
 })
