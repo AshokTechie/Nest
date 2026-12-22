@@ -86,7 +86,11 @@ def clamp_module_dates_to_program(program: Program) -> int:
             new_ended_at = program.ended_at
             updated_fields.append("ended_at")
 
-        if new_started_at is not None and new_ended_at is not None and new_ended_at < new_started_at:
+        if (
+            new_started_at is not None
+            and new_ended_at is not None
+            and new_ended_at < new_started_at
+        ):
             if "started_at" in updated_fields and "ended_at" not in updated_fields:
                 new_ended_at = new_started_at
                 updated_fields.append("ended_at")
