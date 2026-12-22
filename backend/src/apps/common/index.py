@@ -18,6 +18,14 @@ from apps.common.constants import NL
 logger: logging.Logger = logging.getLogger(__name__)
 
 EXCLUDED_LOCAL_INDEX_NAMES = (
+    "issues_assignees_count_asc",
+    "issues_assignees_count_desc",
+    "issues_comments_count_asc",
+    "issues_comments_count_desc",
+    "issues_created_at_asc",
+    "issues_created_at_desc",
+    "issues_repository_stars_count_asc",
+    "issues_repository_stars_count_desc",
     "projects_contributors_count_asc",
     "projects_contributors_count_desc",
     "projects_forks_count_asc",

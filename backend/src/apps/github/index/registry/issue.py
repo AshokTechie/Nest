@@ -11,6 +11,7 @@ class IssueIndex(IndexBase):
     index_name = "issues"
 
     fields = (
+        "idx_assignees_count",
         "idx_author_login",
         "idx_author_name",
         "idx_comments_count",
@@ -75,6 +76,22 @@ class IssueIndex(IndexBase):
     }
 
     should_index = "is_indexable"
+
+    @staticmethod
+    def configure_replicas() -> None:  # type: ignore[override]
+        """Configure the settings for issue replicas."""
+        replicas = {
+            "assignees_count_asc": ["asc(idx_assignees_count)"],
+            "assignees_count_desc": ["desc(idx_assignees_count)"],
+            "comments_count_asc": ["asc(idx_comments_count)"],
+            "comments_count_desc": ["desc(idx_comments_count)"],
+            "created_at_asc": ["asc(idx_created_at)"],
+            "created_at_desc": ["desc(idx_created_at)"],
+            "repository_stars_count_asc": ["asc(idx_repository_stars_count)"],
+            "repository_stars_count_desc": ["desc(idx_repository_stars_count)"],
+        }
+
+        IndexBase.configure_replicas("issues", replicas)
 
     @staticmethod
     def update_synonyms():

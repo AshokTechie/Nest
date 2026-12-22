@@ -20,6 +20,11 @@ class IssueIndexMixin:
         )
 
     @property
+    def idx_assignees_count(self) -> int:
+        """Return assignees count for indexing."""
+        return len(self.assignees.all())
+
+    @property
     def idx_author_login(self) -> str:
         """Return author login for indexing."""
         return self.author.login if self.author else ""

@@ -4,6 +4,14 @@ export const sortOptionsChapter = [
   { label: 'Last Updated', key: 'updated_at' },
 ]
 
+export const sortOptionsIssue = [
+  { label: 'Relevancy', key: 'default' },
+  { label: 'Assignees', key: 'assignees_count' },
+  { label: 'Comments', key: 'comments_count' },
+  { label: 'Date Created', key: 'created_at' },
+  { label: 'Repo Stars', key: 'repository_stars_count' },
+]
+
 export const sortOptionsProject = [
   { label: 'Relevancy', key: 'default' },
   { label: 'Contributors', key: 'contributors_count' },

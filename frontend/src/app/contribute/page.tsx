@@ -4,10 +4,12 @@ import { useSearchPage } from 'hooks/useSearchPage'
 import React, { useState } from 'react'
 import { FaGithub, FaWandMagicSparkles } from 'react-icons/fa6'
 import type { Issue } from 'types/issue'
+import { sortOptionsIssue } from 'utils/sortingOptions'
 import { getFilteredIcons } from 'utils/utility'
 import Card from 'components/Card'
 import DialogComp from 'components/Modal'
 import SearchPageLayout from 'components/SearchPageLayout'
+import SortBy from 'components/SortBy'
 
 const ContributePage = () => {
   const {
@@ -16,11 +18,17 @@ const ContributePage = () => {
     currentPage,
     totalPages,
     searchQuery,
+    sortBy,
+    order,
     handleSearch,
     handlePageChange,
+    handleSortChange,
+    handleOrderChange,
   } = useSearchPage<Issue>({
     indexName: 'issues',
     pageTitle: 'OWASP Issues',
+    defaultSortBy: 'default',
+    defaultOrder: 'desc',
   })
 
   const [modalOpenIndex, setModalOpenIndex] = useState<number | null>(null)
@@ -79,6 +87,15 @@ const ContributePage = () => {
       onSearch={handleSearch}
       searchPlaceholder="Search for issues..."
       searchQuery={searchQuery}
+      sortChildren={
+        <SortBy
+          onOrderChange={handleOrderChange}
+          onSortChange={handleSortChange}
+          selectedOrder={order}
+          selectedSortOption={sortBy}
+          sortOptions={sortOptionsIssue}
+        />
+      }
       totalPages={totalPages}
     >
       {issues?.map((issue, index) => renderContributeCard(issue, index))}
