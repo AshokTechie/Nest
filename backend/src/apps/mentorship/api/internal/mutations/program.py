@@ -54,6 +54,62 @@ def resolve_admins_from_logins(logins: list[str]) -> set:
     return admins
 
 
+def clamp_module_dates_to_program(program: Program) -> int:
+    """Clamp associated module dates to stay within the program date range.
+
+    Args:
+        program (Program): The updated mentorship program.
+
+    Returns:
+        int: Number of modules whose dates were adjusted.
+
+    """
+    adjusted_count = 0
+    for module in program.modules.all():
+        updated_fields: list[str] = []
+        new_started_at = module.started_at
+        new_ended_at = module.ended_at
+
+        if (
+            program.started_at is not None
+            and new_started_at is not None
+            and new_started_at < program.started_at
+        ):
+            new_started_at = program.started_at
+            updated_fields.append("started_at")
+
+        if (
+            program.ended_at is not None
+            and new_ended_at is not None
+            and new_ended_at > program.ended_at
+        ):
+            new_ended_at = program.ended_at
+            updated_fields.append("ended_at")
+
+        if new_started_at is not None and new_ended_at is not None and new_ended_at < new_started_at:
+            if "started_at" in updated_fields and "ended_at" not in updated_fields:
+                new_ended_at = new_started_at
+                updated_fields.append("ended_at")
+            elif "ended_at" in updated_fields and "started_at" not in updated_fields:
+                new_started_at = new_ended_at
+                updated_fields.append("started_at")
+
+        if updated_fields:
+            module.started_at = new_started_at
+            module.ended_at = new_ended_at
+            module.save(update_fields=updated_fields)
+            adjusted_count += 1
+
+    if adjusted_count:
+        logger.info(
+            "Adjusted dates for %d module(s) in program '%s' to match program range.",
+            adjusted_count,
+            program.key,
+        )
+
+    return adjusted_count
+
+
 def _handle_program_save_integrity_error(exc: IntegrityError) -> None:
     """Translate program save IntegrityError to GraphQLError for known constraints.
 
@@ -233,6 +289,9 @@ class ProgramMutation:
             program.save()
         except IntegrityError as e:
             _handle_program_save_integrity_error(e)
+
+        if started_at is not None or ended_at is not None:
+            clamp_module_dates_to_program(program)
 
         if resolved_admins is not None:
             program.admins.set(resolved_admins)
