@@ -8,9 +8,11 @@ from django.core.exceptions import ObjectDoesNotExist, PermissionDenied, Validat
 from django.db import transaction
 from django.db.utils import IntegrityError
 from django.utils import timezone
+from github.GithubException import GithubException
 from graphql import GraphQLError
 from strawberry.relay import GlobalID
 
+from apps.github.auth import get_github_client
 from apps.github.models import User as GithubUser
 from apps.mentorship.api.internal.nodes.module import (
     CreateModuleInput,
@@ -28,6 +30,7 @@ from apps.owasp.models import Project
 ASSIGNEE_NOT_FOUND_MSG = "Assignee not found."
 DEADLINE_OUT_OF_RANGE_MSG = "Deadline must be within the module's start and end dates."
 ISSUE_NOT_FOUND_MSG = "Issue not found in this module."
+ISSUE_REPO_MISMATCH_MSG = "Issue repository does not belong to this module's project."
 MODULE_NOT_FOUND_MSG = "Module not found."
 NOT_MENTOR_ASSIGN_MSG = "Only mentors of this module can assign issues."
 NOT_MENTOR_CLEAR_DEADLINE_MSG = "Only mentors of this module can clear deadlines."
@@ -39,6 +42,56 @@ SHARED_ISSUE_MENTEE_SET_DEADLINE_MSG = (
 )
 
 logger = logging.getLogger(__name__)
+
+
+def assign_user_on_github(issue, user_login: str) -> tuple[bool, str | None]:
+    """Assign a GitHub user to the corresponding GitHub issue.
+
+    Args:
+        issue (Issue): The mentorship module issue linked to GitHub.
+        user_login (str): The GitHub username to assign.
+
+    Returns:
+        tuple[bool, str | None]: Success flag and optional error message.
+
+    """
+    repository = getattr(issue, "repository", None)
+    organization = getattr(repository, "organization", None) if repository else None
+    repo_name = getattr(repository, "name", None) if repository else None
+    org_login = getattr(organization, "login", None) if organization else None
+    issue_number = getattr(issue, "number", None)
+
+    if not org_login or not repo_name or not issue_number:
+        msg = "Issue is missing linked GitHub repository or issue number."
+        logger.warning("%s (issue_id=%s)", msg, getattr(issue, "id", None))
+        return False, msg
+
+    try:
+        client = get_github_client()
+        gh_repo = client.get_repo(f"{org_login}/{repo_name}")
+        gh_issue = gh_repo.get_issue(issue_number)
+        gh_issue.add_to_assignees(user_login)
+    except (GithubException, OSError, TimeoutError, ValueError) as exc:
+        logger.warning(
+            "Failed to assign '%s' to GitHub issue %s/%s#%s: %s",
+            user_login,
+            org_login,
+            repo_name,
+            issue_number,
+            exc,
+        )
+        return False, str(exc)
+
+    return True, None
+
+
+def _validate_issue_belongs_to_module_project(module: Module, issue) -> None:
+    """Validate that the issue repository belongs to the module project."""
+    if not module.project_id or not issue.repository_id:
+        raise ValidationError(ISSUE_REPO_MISMATCH_MSG)
+
+    if not module.project.repositories.filter(pk=issue.repository_id).exists():
+        raise ValidationError(ISSUE_REPO_MISMATCH_MSG)
 
 
 def resolve_mentors_from_logins(logins: list[str]) -> set[Mentor]:
@@ -164,7 +217,7 @@ class ModuleMutation:
         user = info.context.request.user
 
         module = (
-            Module.objects.select_related("program")
+            Module.objects.select_related("program", "project")
             .filter(key=module_key, program__key=program_key)
             .first()
         )
@@ -178,13 +231,28 @@ class ModuleMutation:
         if gh_user is None:
             raise ObjectDoesNotExist(ASSIGNEE_NOT_FOUND_MSG)
 
-        issue = module.issues.filter(pk=get_issue_pk(issue_id)).first()
+        issue = (
+            module.issues.select_related("repository__organization")
+            .filter(pk=get_issue_pk(issue_id))
+            .first()
+        )
         if issue is None:
             raise ObjectDoesNotExist(ISSUE_NOT_FOUND_MSG)
+
+        _validate_issue_belongs_to_module_project(module, issue)
 
         issue.assignees.add(gh_user)
 
         IssueUserInterest.objects.filter(module=module, issue_id=issue.id, user=gh_user).delete()
+
+        assigned, error_msg = assign_user_on_github(issue, gh_user.login)
+        if not assigned:
+            logger.warning(
+                "Platform assignment succeeded for '%s' on issue %s, but GitHub sync failed: %s",
+                gh_user.login,
+                issue.id,
+                error_msg,
+            )
 
         return module
 
