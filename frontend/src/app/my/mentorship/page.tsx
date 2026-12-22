@@ -13,7 +13,7 @@ import { GetMyProgramsDocument } from 'types/__generated__/programsQueries.gener
 import type { Program } from 'types/mentorship'
 import AccessDeniedDisplay from 'components/AccessDeniedDisplay'
 import ActionButton from 'components/ActionButton'
-import LoadingSpinner from 'components/LoadingSpinner'
+import { MentorshipListSkeleton } from 'components/skeletons/MentorshipSkeletons'
 import ProgramCard from 'components/ProgramCard'
 import SearchPageLayout from 'components/SearchPageLayout'
 
@@ -94,7 +94,7 @@ const MyMentorshipPage: React.FC = () => {
   const handleCreate = () => router.push('/my/mentorship/programs/create')
 
   if (isSyncing || !userName) {
-    return <LoadingSpinner />
+    return <MentorshipListSkeleton />
   }
 
   if (hasNoProgramRole) {

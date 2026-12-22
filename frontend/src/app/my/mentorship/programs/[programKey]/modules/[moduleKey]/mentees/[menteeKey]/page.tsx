@@ -10,7 +10,7 @@ import { GetModuleMenteeDetailsDocument } from 'types/__generated__/menteeQuerie
 import { DEADLINE_ALL, DEADLINE_OPTIONS, getDeadlineCategory } from 'utils/deadlineUtils'
 import IssuesTable, { type IssueRow } from 'components/IssuesTable'
 import { LabelList } from 'components/LabelList'
-import LoadingSpinner from 'components/LoadingSpinner'
+import { MentorshipDetailSkeleton } from 'components/skeletons/MentorshipSkeletons'
 import Pagination from 'components/Pagination'
 import SecondaryCard from 'components/SecondaryCard'
 
@@ -64,7 +64,7 @@ const MenteeProfilePage = () => {
     }))
   }, [data])
 
-  if (isLoading) return <LoadingSpinner />
+  if (isLoading) return <MentorshipDetailSkeleton />
 
   if (error) {
     return (

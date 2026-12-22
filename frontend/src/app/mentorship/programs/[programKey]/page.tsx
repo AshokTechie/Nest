@@ -15,7 +15,7 @@ import PageWrapper from 'components/cards/PageWrapper'
 import RepositoriesModules from 'components/cards/RepositoriesModules'
 import Summary from 'components/cards/Summary'
 import Tags from 'components/cards/Tags'
-import LoadingSpinner from 'components/LoadingSpinner'
+import { MentorshipDetailSkeleton } from 'components/skeletons/MentorshipSkeletons'
 
 const ProgramDetailsPage = () => {
   const { programKey } = useParams<{ programKey: string }>()
@@ -38,7 +38,7 @@ const ProgramDetailsPage = () => {
     }
   }, [graphQLRequestError])
 
-  if (isLoading && !data) return <LoadingSpinner />
+  if (isLoading && !data) return <MentorshipDetailSkeleton />
 
   if (graphQLRequestError) {
     return (

@@ -16,7 +16,7 @@ import type { ModuleFormData } from 'types/mentorship'
 import { formatDateForInput } from 'utils/dateFormatter'
 import { type ValidationErrors, extractGraphQLErrors } from 'utils/helpers/handleGraphQLError'
 import { parseCommaSeparated } from 'utils/parser'
-import LoadingSpinner from 'components/LoadingSpinner'
+import { MentorshipFormSkeleton } from 'components/skeletons/MentorshipSkeletons'
 import ModuleForm from 'components/ModuleForm'
 
 const EditModulePage = () => {
@@ -181,7 +181,7 @@ const EditModulePage = () => {
   }
 
   if (accessStatus === 'checking' || !formData) {
-    return <LoadingSpinner />
+    return <MentorshipFormSkeleton />
   }
 
   return (

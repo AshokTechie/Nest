@@ -16,7 +16,7 @@ import ModuleIssues from 'components/cards/ModuleIssues'
 import PageWrapper from 'components/cards/PageWrapper'
 import Summary from 'components/cards/Summary'
 import Tags from 'components/cards/Tags'
-import LoadingSpinner from 'components/LoadingSpinner'
+import { MentorshipDetailSkeleton } from 'components/skeletons/MentorshipSkeletons'
 import { getSimpleDuration } from 'components/ModuleCard'
 
 const ModuleDetailsPage = () => {
@@ -58,7 +58,7 @@ const ModuleDetailsPage = () => {
     )
   }
 
-  if (isLoading && !mentorshipModule) return <LoadingSpinner />
+  if (isLoading && !mentorshipModule) return <MentorshipDetailSkeleton />
 
   if (!mentorshipModule) {
     return (

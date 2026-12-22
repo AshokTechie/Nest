@@ -10,7 +10,7 @@ import { GetMyProgramsDocument } from 'types/__generated__/programsQueries.gener
 import { ExtendedSession } from 'types/auth'
 import { extractGraphQLErrors } from 'utils/helpers/handleGraphQLError'
 import { parseCommaSeparated } from 'utils/parser'
-import LoadingSpinner from 'components/LoadingSpinner'
+import { MentorshipFormSkeleton } from 'components/skeletons/MentorshipSkeletons'
 import ProgramForm from 'components/ProgramForm'
 
 const CreateProgramPage = () => {
@@ -97,7 +97,7 @@ const CreateProgramPage = () => {
   }
 
   if (status === 'loading' || !session || redirected) {
-    return <LoadingSpinner />
+    return <MentorshipFormSkeleton />
   }
 
   return (

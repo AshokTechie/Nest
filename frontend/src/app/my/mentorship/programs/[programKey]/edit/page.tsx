@@ -16,7 +16,7 @@ import {
 import { formatDateForInput } from 'utils/dateFormatter'
 import { extractGraphQLErrors, isAccessDeniedGraphQLError } from 'utils/helpers/handleGraphQLError'
 import { parseCommaSeparated } from 'utils/parser'
-import LoadingSpinner from 'components/LoadingSpinner'
+import { MentorshipFormSkeleton } from 'components/skeletons/MentorshipSkeletons'
 import ProgramForm from 'components/ProgramForm'
 
 const EditProgramPage = () => {
@@ -169,7 +169,7 @@ const EditProgramPage = () => {
     }
   }
   if (accessStatus === 'checking') {
-    return <LoadingSpinner />
+    return <MentorshipFormSkeleton />
   }
   if (accessStatus === 'error') {
     const message =

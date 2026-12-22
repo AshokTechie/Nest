@@ -25,7 +25,7 @@ import { isForbiddenGraphQLError } from 'utils/helpers/handleGraphQLError'
 import ActionButton from 'components/ActionButton'
 import AnchorTitle from 'components/AnchorTitle'
 import { LabelList } from 'components/LabelList'
-import LoadingSpinner from 'components/LoadingSpinner'
+import { MentorshipDetailSkeleton } from 'components/skeletons/MentorshipSkeletons'
 import Markdown from 'components/MarkdownWrapper'
 import MentorshipPullRequest from 'components/MentorshipPullRequest'
 import SecondaryCard from 'components/SecondaryCard'
@@ -155,7 +155,7 @@ const ModuleIssueDetailsPage = () => {
         : 'border-gray-300 hover:bg-gray-100 dark:border-gray-600 dark:hover:bg-gray-800'
     }`
 
-  if (loading && !mentorshipModule) return <LoadingSpinner />
+  if (loading && !mentorshipModule) return <MentorshipDetailSkeleton />
 
   if (error && isForbiddenGraphQLError(error)) {
     return (

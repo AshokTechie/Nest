@@ -15,7 +15,7 @@ import type { ExtendedSession } from 'types/auth'
 import { formatDateForInput } from 'utils/dateFormatter'
 import { type ValidationErrors, extractGraphQLErrors } from 'utils/helpers/handleGraphQLError'
 import { parseCommaSeparated } from 'utils/parser'
-import LoadingSpinner from 'components/LoadingSpinner'
+import { MentorshipFormSkeleton } from 'components/skeletons/MentorshipSkeletons'
 import ModuleForm from 'components/ModuleForm'
 
 const CreateModulePage = () => {
@@ -151,7 +151,7 @@ const CreateModulePage = () => {
   }
 
   if (accessStatus === 'checking') {
-    return <LoadingSpinner />
+    return <MentorshipFormSkeleton />
   }
 
   if (accessStatus === 'denied') {
